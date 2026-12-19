@@ -2,12 +2,12 @@ import "./product-card.styles.scss";
 import { useContext } from "react";
 import { CartContext } from "../../context/cart.context";
 
-const ProductCard = ({ products }) => {
+const ProductCard = ({ product }) => {
   const { addItemToCart } = useContext(CartContext);
 
-  const addProducttoCart = () => addItemToCart(products);
+  const addProducttoCart = () => addItemToCart(product);
 
-  const { name, imageUrl, price } = products;
+  const { name, imageUrl, price } = product;
   return (
     <div className="product-card-container">
       <img src={imageUrl} alt={`${name}`} />

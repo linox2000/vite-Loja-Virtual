@@ -7,7 +7,16 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
 } from "firebase/auth";
-import { getFirestore, getDoc, setDoc, doc } from "firebase/firestore";
+import {
+  getFirestore,
+  getDoc,
+  setDoc,
+  doc,
+  collection,
+  writeBatch,
+  query,
+  getDocs,
+} from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCGPAn3LWz25ybiSzPf363m6ZmJFL9pqFk",
@@ -31,7 +40,7 @@ export const signInWithGooglePopup = () =>
 
 export const db = getFirestore();
 
-export const createUserDocumentFromAuth = async (user, additionalInfo={}) => {
+export const createUserDocumentFromAuth = async (user, additionalInfo = {}) => {
   const userDocRef = doc(db, "users", user.uid);
   const snapShot = await getDoc(userDocRef);
   if (!snapShot.exists()) {
@@ -42,7 +51,7 @@ export const createUserDocumentFromAuth = async (user, additionalInfo={}) => {
         displayName,
         email,
         createAt,
-        ...additionalInfo
+        ...additionalInfo,
       });
     } catch (err) {
       console.log("Erro ao criar o ususario", err.message);
@@ -62,4 +71,29 @@ export const createUserAuthWithEmailAndPassword = async (email, passprd) => {
 export const signInAuthUserWithEmailandPassword = async (email, password) => {
   if (!email || !password) return;
   return await signInWithEmailAndPassword(auth, email, password);
+};
+
+export const addCollectionAndDocuments = async (collectionKey, objectToAdd) => {
+  const collectionRef = collection(db, collectionKey);
+  const batch = writeBatch(db);
+
+  objectToAdd.forEach((object) => {
+    const docRef = doc(collectionRef, object.title.toLowerCase());
+    batch.set(docRef, object);
+  });
+  await batch.commit();
+  console.log("DONE");
+};
+
+export const getCategoriesAndDocuments = async () => {
+  const collectionRef = collection(db, "categories");
+  const q = query(collectionRef);
+
+  const querySnapshot = await getDocs(q);
+  const categoryMap = querySnapshot.docs.reduce((acc, docSnapshot) => {
+    const { title, items } = docSnapshot.data();
+    acc[title.toLowerCase()] = items;
+    return acc;
+  }, {});
+  return categoryMap;
 };
